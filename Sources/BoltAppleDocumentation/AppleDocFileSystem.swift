@@ -60,7 +60,7 @@ public struct AppleDocFileSystem {
     let filePath = (rootPath as NSString).appendingPathComponent("fs/\(fileID)")
     let data: Data
     do {
-      data = try Data(contentsOf: URL(fileURLWithPath: filePath))
+      data = try Data(contentsOf: URL(filePath: filePath))
     } catch {
       throw Error.dataFileloadFailed(path: filePath, underlyingError: error)
     }
@@ -71,7 +71,7 @@ public struct AppleDocFileSystem {
     let filePath = (rootPath as NSString).appendingPathComponent("fs/\(fileID)")
     let data: Data
     do {
-      data = try Data(contentsOf: URL(fileURLWithPath: filePath))
+      data = try Data(contentsOf: URL(filePath: filePath))
     } catch {
       throw Error.dataFileloadFailed(path: filePath, underlyingError: error)
     }

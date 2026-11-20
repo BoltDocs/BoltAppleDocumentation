@@ -40,11 +40,13 @@ let package = Package(
       name: "BoltAppleDocumentation",
       dependencies: [
         .product(name: "GRDB", package: "GRDB.swift"),
-      ]
+      ],
+      swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
     ),
     .testTarget(
       name: "BoltAppleDocumentationTests",
       dependencies: ["BoltAppleDocumentation"],
+      swiftSettings: [.unsafeFlags(["-warn-soft-deprecated"])]
     ),
   ]
 )
