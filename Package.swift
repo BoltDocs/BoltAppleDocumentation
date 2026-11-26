@@ -33,7 +33,7 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(url: "https://github.com/groue/GRDB.swift.git", revision: "v6.29.3"),
+    .package(url: "https://github.com/groue/GRDB.swift.git", revision: "v7.4.1"),
   ],
   targets: [
     .target(

@@ -18,7 +18,7 @@ import Foundation
 
 import GRDB
 
-public struct IndexDBCacheEntity: Codable, TableRecord, FetchableRecord {
+public struct IndexDBCacheEntity: Codable, TableRecord, FetchableRecord, Sendable {
 
   public enum CodingKeys: String, CodingKey {
     case id = "id"

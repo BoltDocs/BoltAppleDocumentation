@@ -18,7 +18,7 @@ import Foundation
 
 import GRDB
 
-public struct CacheDBRefEntity: Codable, TableRecord, FetchableRecord {
+public struct CacheDBRefEntity: Codable, TableRecord, FetchableRecord, Sendable {
 
   public enum CodingKeys: String, CodingKey {
     case rowId = "row_id"
