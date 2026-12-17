@@ -31,4 +31,16 @@ public enum SourceLanguage {
     }
   }
 
+  /// - SeeAlso: https://github.com/swiftlang/swift-docc-render/blob/8f504a9/src/constants/Language.js
+  public init?(urlLanguage language: String) {
+    switch language {
+    case "objc":
+      self = .objc
+    case "swift":
+      self = .swift
+    default:
+      return nil
+    }
+  }
+
 }
