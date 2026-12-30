@@ -11,10 +11,10 @@ import Foundation
 
 extension Data {
 
-  func brotliDecompressed(bufferSize: Int = 65536) throws -> Data {
+  func decompressed(bufferSize: Int = 65536, algorithm: Compression.Algorithm) throws -> Data {
     var decompressed = Data()
     var currentIndex = startIndex
-    let filter = try InputFilter(.decompress, using: .brotli) { (length: Int) -> Data? in
+    let filter = try InputFilter(.decompress, using: algorithm) { (length: Int) -> Data? in
       guard currentIndex < endIndex else {
         return nil
       }

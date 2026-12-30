@@ -6,9 +6,16 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 //
 
+import Compression
 import Foundation
 
 public struct AppleDocFileSystem {
+
+  public enum CompressionAlgorithm {
+    case uncompressed
+    case lzfse
+    case brotli
+  }
 
   public enum Error: LocalizedError {
 
@@ -33,9 +40,9 @@ public struct AppleDocFileSystem {
     forData data: Data,
     offset: Int,
     length: Int,
-    isCompressed: Bool
+    compressionAlgorithm: CompressionAlgorithm
   ) throws -> Data {
-    let data = try documentationRawData(forData: data, isCompressed: isCompressed)
+    let data = try documentationRawData(forData: data, compressionAlgorithm: compressionAlgorithm)
     guard offset >= 0, length >= 0, length <= data.count - offset else {
       throw Error.invalidDataRange
     }
@@ -47,7 +54,7 @@ public struct AppleDocFileSystem {
     fileID: Int,
     offset: Int,
     length: Int,
-    isCompressed: Bool
+    compressionAlgorithm: CompressionAlgorithm
   ) throws -> Data {
     let filePath = (rootPath as NSString).appendingPathComponent("fs/\(fileID)")
     let data: Data
@@ -56,10 +63,14 @@ public struct AppleDocFileSystem {
     } catch {
       throw Error.dataFileloadFailed(path: filePath, underlyingError: error)
     }
-    return try documentationData(forData: data, offset: offset, length: length, isCompressed: isCompressed)
+    return try documentationData(forData: data, offset: offset, length: length, compressionAlgorithm: compressionAlgorithm)
   }
 
-  public static func documentationRawData(forRootPath rootPath: String, fileID: Int, isCompressed: Bool) throws -> Data {
+  public static func documentationRawData(
+    forRootPath rootPath: String,
+    fileID: Int,
+    compressionAlgorithm: CompressionAlgorithm
+  ) throws -> Data {
     let filePath = (rootPath as NSString).appendingPathComponent("fs/\(fileID)")
     let data: Data
     do {
@@ -67,17 +78,25 @@ public struct AppleDocFileSystem {
     } catch {
       throw Error.dataFileloadFailed(path: filePath, underlyingError: error)
     }
-    return try documentationRawData(forData: data, isCompressed: isCompressed)
+    return try documentationRawData(forData: data, compressionAlgorithm: compressionAlgorithm)
   }
 
-  public static func documentationRawData(forData data: Data, isCompressed: Bool) throws -> Data {
-    guard isCompressed else {
+  public static func documentationRawData(forData data: Data, compressionAlgorithm: CompressionAlgorithm) throws -> Data {
+    switch compressionAlgorithm {
+    case .uncompressed:
       return data
-    }
-    do {
-      return try data.brotliDecompressed()
-    } catch {
-      throw Error.decompressFailed(underlyingError: error)
+    case .lzfse:
+      do {
+        return try data.decompressed(algorithm: .lzfse)
+      } catch {
+        throw Error.decompressFailed(underlyingError: error)
+      }
+    case .brotli:
+      do {
+        return try data.decompressed(algorithm: .brotli)
+      } catch {
+        throw Error.decompressFailed(underlyingError: error)
+      }
     }
   }
 
